@@ -1,0 +1,20 @@
+[
+  { "id": "kite", "name": "Stunt kite", "price": 25, "emoji": "🪁", "description": "A sturdy two-line kite for windy days at the beach or in the park.", "categories": { "active": 0.8, "creative": 0.2 } },
+  { "id": "football", "name": "Football", "price": 20, "emoji": "⚽", "description": "A quality match ball for games with friends.", "categories": { "active": 1 } },
+  { "id": "scooter", "name": "Scooter", "price": 80, "emoji": "🛴", "description": "A foldable scooter with adjustable handlebars.", "categories": { "active": 0.9, "tech": 0.1 } },
+  { "id": "camping-set", "name": "Kids' camping set", "price": 70, "emoji": "⛺", "description": "A small tent with a sleeping bag for adventures in the garden or on holiday.", "categories": { "active": 0.7, "cozy": 0.3 } },
+  { "id": "watercolor", "name": "Watercolour set", "price": 30, "emoji": "🎨", "description": "24 colours, brushes and a pad of watercolour paper.", "categories": { "creative": 0.9, "cozy": 0.1 } },
+  { "id": "clay-kit", "name": "Clay modelling kit", "price": 20, "emoji": "🏺", "description": "Air-drying clay, tools and paint to make your own figures.", "categories": { "creative": 1 } },
+  { "id": "robot-kit", "name": "Robot building kit", "price": 60, "emoji": "🤖", "description": "Build and program your own little robot.", "categories": { "tech": 0.6, "creative": 0.3, "reading": 0.1 } },
+  { "id": "game-console", "name": "Handheld game console", "price": 90, "emoji": "🎮", "description": "A portable console with built-in classic games.", "categories": { "tech": 1 } },
+  { "id": "chemistry-set", "name": "Chemistry experiment set", "price": 35, "emoji": "🧪", "description": "Safe experiments with colours, crystals and bubbles.", "categories": { "reading": 0.6, "tech": 0.4 } },
+  { "id": "book-box", "name": "Book series box", "price": 30, "emoji": "📚", "description": "A box with the first five books of a popular adventure series.", "categories": { "reading": 0.9, "cozy": 0.1 } },
+  { "id": "animal-encyclopedia", "name": "Animal encyclopedia", "price": 25, "emoji": "🦁", "description": "Hundreds of animals with big photos and fun facts.", "categories": { "reading": 1 } },
+  { "id": "speaker", "name": "Bluetooth speaker", "price": 40, "emoji": "🔊", "description": "A small, waterproof speaker with surprisingly big sound.", "categories": { "music": 0.7, "tech": 0.3 } },
+  { "id": "ukulele", "name": "Ukulele", "price": 45, "emoji": "🎸", "description": "An easy first instrument, with a songbook for beginners.", "categories": { "music": 0.8, "creative": 0.2 } },
+  { "id": "karaoke-mic", "name": "Karaoke microphone", "price": 30, "emoji": "🎤", "description": "A wireless microphone with built-in speaker and voice effects.", "categories": { "music": 0.8, "tech": 0.2 } },
+  { "id": "blanket-set", "name": "Plush blanket & hot cocoa set", "price": 25, "emoji": "☕", "description": "A super soft blanket with a mug and hot cocoa.", "categories": { "cozy": 1 } },
+  { "id": "board-game", "name": "Family board game", "price": 35, "emoji": "🎲", "description": "A strategy game for the whole family, ages 8 and up.", "categories": { "cozy": 0.6, "reading": 0.4 } },
+  { "id": "puzzle", "name": "1000-piece puzzle", "price": 18, "emoji": "🧩", "description": "A colourful puzzle for long, quiet afternoons.", "categories": { "cozy": 0.7, "reading": 0.3 } },
+  { "id": "star-projector", "name": "Star projector", "price": 30, "emoji": "🌌", "description": "Projects a starry sky on the ceiling: also a night light.", "categories": { "cozy": 0.6, "tech": 0.2, "reading": 0.2 } }
+]
