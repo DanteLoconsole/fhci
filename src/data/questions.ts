@@ -9,7 +9,7 @@ export const questions: Question[] = [
     id: 'q-free-time',
     prompt: 'Wat doet {name} liever op een vrije namiddag?',
     options: [
-      { id: 'outside', label: 'Buiten spelen', emoji: '🌳', info: 'Rondrennen, fietsen, klimmen: alles wat buiten gebeurt.', effects: { active: 3 } },
+      { id: 'outside', label: 'Naar buiten gaan', emoji: '🌳', info: 'Wandelen, fietsen, sporten: alles wat buiten gebeurt.', effects: { active: 3 } },
       { id: 'indoors', label: 'Een gezellige dag binnen', emoji: '🛋️', info: 'Dekentjes, snacks en het rustig aan doen thuis.', effects: { cozy: 3 } },
     ],
   },

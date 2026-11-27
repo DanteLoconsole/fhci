@@ -5,7 +5,7 @@ Er zijn twee versies voor het onderzoek:
 
 | Route     | Wat de gebruiker ziet |
 |-----------|-----------------------|
-| `/live`   | De top 3 staat naast de vragen en verandert na elk antwoord (met pijltjes, animatie en "Na 'X': …"). |
+| `/live`   | De top 3 staat naast de vragen en verandert na elk antwoord (met pijltjes ▲ ▼, ★ NIEUW en een korte animatie). |
 | `/static` | Dezelfde vragen, maar de aanbevelingen verschijnen pas op het eindscherm. |
 | `/`       | Overzichtspagina voor de onderzoekers met links naar beide versies. |
 
@@ -25,11 +25,10 @@ npm run build      # productieversie in dist/
 De schermen volgen het papieren prototype (gsm-formaat):
 
 ```
-/live:  [ QUESTION 7/10 ]                /static: [ QUESTION 7/10 ]
-        [ donut + legende | top 3 ]                [ THIS ] OR [ THAT ]
-        [ "After 'X': … moved up" ]                (↩) PREVIOUS
-        [ THIS ] OR [ THAT ]
-        (↩) PREVIOUS
+/live:  [ VRAAG 7/10 ]                   /static: [ VRAAG 7/10 ]
+        [ donut + legende | top 3 ]                [ DIT ] OF [ DAT ]
+        [ DIT ] OF [ DAT ]                         (↩) VORIGE
+        (↩) VORIGE
 
 eindscherm: [ donut | legende in 2 kolommen (i) ]
             ① [beeld (i)] ▬▬ kleurbalk ▬▬ / TITEL €€€ / [beschrijving + "Because you chose …"]
@@ -42,6 +41,7 @@ src/
 ├── components/                  bouwstenen: Screen (gsm-kolom), ProgressBar, FlipCard, InfoButton, BackButton
 ├── features/
 │   ├── intro/IntroScreen        uitleg + naam ontvanger (feedback: "hoe begin je?")
+│   ├── about/AboutScreen        leeftijd, hobby's en budget van de ontvanger (één scherm)
 │   ├── quiz/
 │   │   ├── QuizFlow             intro → vragen → resultaten (gedeeld door beide versies)
 │   │   ├── useQuiz              state: huidige vraag, antwoorden, vorige, opnieuw
@@ -51,7 +51,6 @@ src/
 │   │   ├── useRecommendations   ranking nu vs. vóór het laatste antwoord
 │   │   ├── LivePanel            band met donut | top 3 (alleen /live)
 │   │   ├── GiftRow              ① [beeld] kleurbalk / TITEL (i) / match %
-│   │   ├── ChangeSummary        "After 'Playing outside': Kite moved up 2 places"
 │   │   ├── CategoryBar          kleurbalk (samenstelling cadeau) + CategoryBreakdown
 │   │   ├── MatchBadge           "92% match"
 │   │   ├── RankChange           ▲ ▼ ★ new
@@ -61,7 +60,8 @@ src/
 │       ├── GiftResult           één cadeau op het eindscherm
 │       └── CategoryDonut        donut + legende (compact in /live, breed op eindscherm)
 ├── engine/                      pure logica, geen React (getest)
-│   ├── profile.ts               antwoorden → interesseprofiel
+│   ├── about.ts                 leeftijd/budget filteren cadeaus, hobby's = licht startprofiel
+│   ├── profile.ts               hobby's + antwoorden → interesseprofiel
 │   ├── scoring.ts               profiel × cadeau → match % + redenen
 │   ├── ranking.ts               stijgers/dalers/nieuw t.o.v. vorige ranking
 │   └── vector.ts                hulpfuncties (cosine similarity …)

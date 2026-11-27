@@ -8,6 +8,7 @@ import { questions } from '../../data/questions';
 import { useGifts } from '../../hooks/useGifts';
 import { studyLog } from '../../services/studyLog';
 import type { Gift, QuizMode } from '../../types';
+import { AboutScreen } from '../about/AboutScreen';
 import { IntroScreen } from '../intro/IntroScreen';
 import { LivePanel } from '../recommendations/LivePanel';
 import { useRecommendations } from '../recommendations/useRecommendations';
@@ -16,7 +17,7 @@ import { ThisOrThat } from './ThisOrThat';
 import { useQuiz } from './useQuiz';
 
 /**
- * The whole app flow (intro → questions → results), shared by both versions.
+ * The whole app flow (intro → about → questions → results), shared by both versions.
  * The ONLY difference between /live and /static is the LivePanel
  * (donut + top 3) above the questions, so the two study conditions stay comparable.
  */
@@ -32,7 +33,7 @@ export function QuizFlow({ mode }: { mode: QuizMode }) {
 
 function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
   const quiz = useQuiz(questions);
-  const recs = useRecommendations({ gifts, questions, answers: quiz.answers, lastAnsweredId: quiz.lastAnsweredId });
+  const recs = useRecommendations({ gifts, questions, answers: quiz.answers, lastAnsweredId: quiz.lastAnsweredId, about: quiz.about });
   const recipientName = quiz.recipientName || copy.intro.fallbackName;
 
   // Briefly show the clicked option as selected before moving on.
@@ -43,7 +44,7 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
   useEffect(() => {
     // Log once when entering the results step.
     if (quiz.step === 'results') {
-      studyLog.log(mode, 'results', { top: recs.top.map((t) => t.gift.id), answers: quiz.answers });
+      studyLog.log(mode, 'results', { top: recs.top.map((t) => t.gift.id), answers: quiz.answers, about: quiz.about });
     }
   }, [quiz.step]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,13 +60,29 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
     );
   }
 
+  if (quiz.step === 'about') {
+    return (
+      <AboutScreen
+        recipientName={recipientName}
+        onDone={(about) => {
+          studyLog.log(mode, 'about', { ...about });
+          quiz.setAbout(about);
+        }}
+      />
+    );
+  }
+
   if (quiz.step === 'results') {
     return (
       <ResultsScreen
         recipientName={recipientName}
         top={recs.top}
         profile={recs.profile}
-        onBack={quiz.previous}
+        canGoBack={quiz.canGoBack}
+        onBack={() => {
+          studyLog.log(mode, 'previous', { fromIndex: quiz.total });
+          quiz.previous();
+        }}
         onRestart={() => {
           studyLog.log(mode, 'restart');
           quiz.restart();
@@ -96,7 +113,6 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
         <LivePanel
           top={recs.top}
           profile={recs.profile}
-          lastOptionLabel={recs.lastOptionLabel}
           updateKey={recs.updateKey}
         />
       )}
@@ -112,6 +128,8 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
       <BottomBar>
         <BackButton
           label={copy.quiz.previous}
+          disabled={!quiz.canGoBack || pending !== null}
+          disabledHint={copy.quiz.previousLimit}
           onClick={() => {
             studyLog.log(mode, 'previous', { fromIndex: quiz.index });
             quiz.previous();

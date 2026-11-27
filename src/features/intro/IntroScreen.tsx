@@ -3,6 +3,9 @@ import { Screen } from '../../components/Screen';
 import { copy } from '../../content/copy';
 import type { QuizMode } from '../../types';
 
+/** Decorative gift tiles at the top (emoji from the gift catalogue). */
+const heroTiles = ['🪁', '🎨', '📚', '🎧', '🎲', '🌌'];
+
 interface Props {
   mode: QuizMode;
   onStart: (name: string) => void;
@@ -23,9 +26,16 @@ export function IntroScreen({ mode, onStart }: Props) {
   return (
     <Screen className="screen--intro">
       <div className="intro">
-        <span className="intro__icon" aria-hidden>🎁</span>
-        <h1>{copy.intro.title}</h1>
-        <p className="intro__lead">{copy.intro.lead}</p>
+        <div className="intro__hero">
+          <div className="intro__tiles" aria-hidden>
+            {heroTiles.map((emoji) => (
+              <span key={emoji} className="intro__tile">{emoji}</span>
+            ))}
+            <span className="intro__tile intro__tile--main">🎁</span>
+          </div>
+          <h1>{copy.intro.title}</h1>
+          <p className="intro__lead">{copy.intro.lead}</p>
+        </div>
 
         <ol className="intro__steps">
           {copy.intro.steps.map((step, i) => (

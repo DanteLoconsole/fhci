@@ -52,6 +52,9 @@ export interface Gift {
   imageUrl?: string;
   /** What the gift is made of, per category. Normalised to sum to 1 when loaded. */
   categories: CategoryWeights;
+  /** Suitable ages (inclusive). Missing = no limit on that side. */
+  ageMin?: number;
+  ageMax?: number;
 }
 
 /** One answer that pushed a gift up, used to explain the recommendation. */
@@ -84,6 +87,17 @@ export interface RankedGift extends ScoredGift {
   /** Change in match percentage since the last answer. */
   matchDelta: number;
 }
+
+/** General info about the recipient, asked once before the this/that questions. */
+export interface AboutRecipient {
+  ageGroupId: string;
+  /** Max price in euro, from the budget slider; null = no limit. */
+  budgetMax: number | null;
+  hobbyIds: string[];
+}
+
+export interface AgeGroup { id: string; label: string; min: number; max: number }
+export interface Hobby { id: string; label: string; emoji: string; effects: CategoryWeights }
 
 /** The two study conditions. */
 export type QuizMode = 'live' | 'static';

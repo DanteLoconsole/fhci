@@ -30,10 +30,24 @@ export const copy = {
     fallbackName: 'deze persoon',
   },
 
+  about: {
+    eyebrow: 'Even kennismaken',
+    title: (name: string) => `Vertel ons wat meer over ${name}`,
+    lead: 'Zo stellen we alleen cadeaus voor die passen.',
+    ageLabel: (name: string) => `Hoe oud is ${name}?`,
+    hobbiesLabel: (name: string) => `Wat doet ${name} graag?`,
+    hobbiesHint: 'Kies er zoveel je wilt (mag ook geen).',
+    budgetLabel: 'Hoeveel wil je ongeveer uitgeven?',
+    budgetValue: (max: number | null) => (max === null ? 'Maakt niet uit' : `Tot € ${max}`),
+    next: 'Verder naar de vragen',
+    missing: 'Kies nog een leeftijd.',
+  },
+
   quiz: {
     progress: (current: number, total: number) => `VRAAG ${current}/${total}`,
     forWhom: (name: string) => `Je kiest voor ${name}`,
     previous: 'Vorige',
+    previousLimit: 'Je kunt maar één vraag teruggaan',
     info: 'Meer info',
     flipBack: 'Terug',
     choose: 'Kies dit',
@@ -44,11 +58,6 @@ export const copy = {
     title: 'Je top 3 tot nu toe',
     subtitle: 'ter info',
     empty: 'Beantwoord de eerste vraag om hier je eerste suggesties te zien.',
-    changesAfter: (label: string) => `Na “${label}”:`,
-    noChanges: 'Je top 3 bleef hetzelfde.',
-    movedUp: (name: string, places: number) => `${name} steeg ${places} ${places === 1 ? 'plaats' : 'plaatsen'}`,
-    movedDown: (name: string, places: number) => `${name} daalde ${places} ${places === 1 ? 'plaats' : 'plaatsen'}`,
-    entered: (name: string) => `${name} staat nieuw in je top 3`,
     giftInfo: (name: string) => `Waarom ${name}?`,
   },
 

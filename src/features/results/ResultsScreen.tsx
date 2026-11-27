@@ -11,12 +11,13 @@ interface Props {
   recipientName: string;
   top: RankedGift[];
   profile: CategoryVector;
+  canGoBack: boolean;
   onBack: () => void;
   onRestart: () => void;
 }
 
 /** End screen (same in both versions): donut + legend, then the top 3 rows. */
-export function ResultsScreen({ recipientName, top, profile, onBack, onRestart }: Props) {
+export function ResultsScreen({ recipientName, top, profile, canGoBack, onBack, onRestart }: Props) {
   const research = new URLSearchParams(window.location.search).has(config.researchQueryParam);
 
   return (
@@ -39,7 +40,7 @@ export function ResultsScreen({ recipientName, top, profile, onBack, onRestart }
       </div>
 
       <BottomBar>
-        <BackButton label={copy.results.back} onClick={onBack} />
+        <BackButton label={copy.results.back} onClick={onBack} disabled={!canGoBack} disabledHint={copy.quiz.previousLimit} />
         <div className="bottom-bar__right">
           {research && (
             <button type="button" className="btn btn--ghost" onClick={() => studyLog.download()}>

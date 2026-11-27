@@ -1,13 +1,11 @@
 import { copy } from '../../content/copy';
 import type { CategoryVector, RankedGift } from '../../types';
 import { CategoryDonut } from '../results/CategoryDonut';
-import { ChangeSummary } from './ChangeSummary';
 import { GiftRow } from './GiftRow';
 
 interface Props {
   top: RankedGift[];
   profile: CategoryVector;
-  lastOptionLabel: string | null;
   updateKey: string;
 }
 
@@ -15,7 +13,7 @@ interface Props {
  * The band between the progress bar and the this/that cards (only in /live):
  * donut + legend on the left, top 3 on the right.
  */
-export function LivePanel({ top, profile, lastOptionLabel, updateKey }: Props) {
+export function LivePanel({ top, profile, updateKey }: Props) {
   return (
     <section className="live-panel" aria-label={copy.live.title}>
       <div className="live-panel__band">
@@ -49,7 +47,6 @@ export function LivePanel({ top, profile, lastOptionLabel, updateKey }: Props) {
           )}
         </div>
       </div>
-      <ChangeSummary key={updateKey} lastOptionLabel={lastOptionLabel} top={top} />
     </section>
   );
 }

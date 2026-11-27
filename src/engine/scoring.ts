@@ -1,6 +1,7 @@
 import { config } from '../config';
-import type { Answers, Gift, Question, Reason, ScoredGift } from '../types';
-import { buildProfile, selectedOptions } from './profile';
+import type { AboutRecipient, Answers, Gift, Question, Reason, ScoredGift } from '../types';
+import { giftFits } from './about';
+import { allPicks, buildProfile } from './profile';
 import { cosine, dot, normalize, sum, toVector } from './vector';
 
 /**
@@ -9,14 +10,17 @@ import { cosine, dot, normalize, sum, toVector } from './vector';
  * Match = cosine similarity between the recipient profile (from the answers)
  * and the gift's category mix. Reasons = the answers whose effects overlap most
  * with what the gift is about ("Because you chose …").
+ * With `about`: gifts outside the age group or budget are left out, and the
+ * chosen hobbies count as a light starting profile.
  */
-export function rankGifts(gifts: Gift[], questions: Question[], answers: Answers): ScoredGift[] {
-  const profile = buildProfile(questions, answers);
+export function rankGifts(gifts: Gift[], questions: Question[], answers: Answers, about?: AboutRecipient | null): ScoredGift[] {
+  const profile = buildProfile(questions, answers, about);
   if (sum(profile) === 0) return [];
 
-  const picked = selectedOptions(questions, answers);
+  const picked = allPicks(questions, answers, about);
 
   return gifts
+    .filter((gift) => giftFits(gift, about))
     .map((gift): ScoredGift => {
       const giftVector = normalize(toVector(gift.categories));
       const score = cosine(profile, giftVector);

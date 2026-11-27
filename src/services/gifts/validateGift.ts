@@ -32,6 +32,9 @@ export function parseGifts(raw: unknown): GiftValidationResult {
     if (typeof g.name !== 'string' || !g.name) problems.push('missing "name"');
     if (typeof g.price !== 'number' || g.price < 0) problems.push('"price" must be a number ≥ 0');
     if (typeof g.description !== 'string') problems.push('missing "description"');
+    for (const key of ['ageMin', 'ageMax'] as const) {
+      if (g[key] !== undefined && (typeof g[key] !== 'number' || (g[key] as number) < 0)) problems.push(`"${key}" must be a number ≥ 0`);
+    }
 
     const categories: CategoryWeights = {};
     let total = 0;
@@ -67,6 +70,8 @@ export function parseGifts(raw: unknown): GiftValidationResult {
       emoji: typeof g.emoji === 'string' ? g.emoji : undefined,
       imageUrl: typeof g.imageUrl === 'string' ? g.imageUrl : undefined,
       categories,
+      ageMin: typeof g.ageMin === 'number' ? g.ageMin : undefined,
+      ageMax: typeof g.ageMax === 'number' ? g.ageMax : undefined,
     });
   });
 
