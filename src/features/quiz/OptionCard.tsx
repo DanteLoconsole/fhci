@@ -35,6 +35,7 @@ export function OptionCard({ option, selected, onSelect, onFlip }: Props) {
             <span className="option__picture" aria-hidden>
               {option.imageUrl ? <img src={option.imageUrl} alt="" /> : option.emoji}
             </span>
+            <span className="option__cta" aria-hidden>{copy.quiz.choose}</span>
           </button>
         }
         back={

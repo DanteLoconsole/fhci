@@ -5,7 +5,7 @@ export function NotFoundPage() {
   return (
     <section className="home">
       <p>{copy.notFound}</p>
-      <Link to="/">Home</Link>
+      <Link to="/">{copy.notFoundHome}</Link>
     </section>
   );
 }

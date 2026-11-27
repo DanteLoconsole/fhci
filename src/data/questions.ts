@@ -7,82 +7,82 @@ import type { Question } from '../types';
 export const questions: Question[] = [
   {
     id: 'q-free-time',
-    prompt: 'What would {name} rather do on a free afternoon?',
+    prompt: 'Wat doet {name} liever op een vrije namiddag?',
     options: [
-      { id: 'outside', label: 'Playing outside', emoji: '🌳', info: 'Running around, cycling, climbing: anything outdoors.', effects: { active: 3 } },
-      { id: 'indoors', label: 'A cozy day indoors', emoji: '🛋️', info: 'Blankets, snacks and taking it easy at home.', effects: { cozy: 3 } },
+      { id: 'outside', label: 'Buiten spelen', emoji: '🌳', info: 'Rondrennen, fietsen, klimmen: alles wat buiten gebeurt.', effects: { active: 3 } },
+      { id: 'indoors', label: 'Een gezellige dag binnen', emoji: '🛋️', info: 'Dekentjes, snacks en het rustig aan doen thuis.', effects: { cozy: 3 } },
     ],
   },
   {
     id: 'q-make-or-play',
-    prompt: 'What does {name} enjoy more?',
+    prompt: 'Wat vindt {name} leuker?',
     options: [
-      { id: 'making', label: 'Making something', emoji: '✂️', info: 'Drawing, crafting, building or decorating something themselves.', effects: { creative: 3 } },
-      { id: 'gaming', label: 'Playing a game', emoji: '🎮', info: 'Video games, apps or other screen games.', effects: { tech: 3 } },
+      { id: 'making', label: 'Iets maken', emoji: '✂️', info: 'Zelf iets tekenen, knutselen, bouwen of versieren.', effects: { creative: 3 } },
+      { id: 'gaming', label: 'Een spelletje spelen', emoji: '🎮', info: 'Videogames, apps of andere spelletjes op een scherm.', effects: { tech: 3 } },
     ],
   },
   {
     id: 'q-evening',
-    prompt: 'How would {name} rather spend the evening?',
+    prompt: 'Hoe brengt {name} liever de avond door?',
     options: [
-      { id: 'book', label: 'Reading a book', emoji: '📚', info: 'Getting lost in a story or comic.', effects: { reading: 3 } },
-      { id: 'music', label: 'Listening to music', emoji: '🎧', info: 'Playing favourite songs, singing along.', effects: { music: 3 } },
+      { id: 'book', label: 'Een boek lezen', emoji: '📚', info: 'Opgaan in een verhaal of strip.', effects: { reading: 3 } },
+      { id: 'music', label: 'Naar muziek luisteren', emoji: '🎧', info: 'Favoriete liedjes opzetten en meezingen.', effects: { music: 3 } },
     ],
   },
   {
     id: 'q-holiday',
-    prompt: 'Which holiday suits {name} best?',
+    prompt: 'Welke vakantie past het best bij {name}?',
     options: [
-      { id: 'adventure', label: 'An adventure trip', emoji: '🏕️', info: 'Hiking, camping and discovering new places.', effects: { active: 2, reading: 1 } },
-      { id: 'beach', label: 'Relaxing on the beach', emoji: '🏖️', info: 'Sun, sand and doing nothing at all.', effects: { cozy: 2, music: 1 } },
+      { id: 'adventure', label: 'Een avontuurlijke reis', emoji: '🏕️', info: 'Wandelen, kamperen en nieuwe plekken ontdekken.', effects: { active: 2, reading: 1 } },
+      { id: 'beach', label: 'Ontspannen op het strand', emoji: '🏖️', info: 'Zon, zand en helemaal niets doen.', effects: { cozy: 2, music: 1 } },
     ],
   },
   {
     id: 'q-school',
-    prompt: 'Which class would {name} pick?',
+    prompt: 'Welke les zou {name} kiezen?',
     options: [
-      { id: 'science', label: 'Science experiments', emoji: '🧪', info: 'Finding out how things work.', effects: { tech: 2, reading: 1 } },
-      { id: 'art', label: 'Art & crafts', emoji: '🎨', info: 'Painting, clay, collages…', effects: { creative: 3 } },
+      { id: 'science', label: 'Wetenschappelijke proefjes', emoji: '🧪', info: 'Ontdekken hoe dingen werken.', effects: { tech: 2, reading: 1 } },
+      { id: 'art', label: 'Knutselen & tekenen', emoji: '🎨', info: 'Schilderen, klei, collages…', effects: { creative: 3 } },
     ],
   },
   {
     id: 'q-games',
-    prompt: 'Which kind of game does {name} like more?',
+    prompt: 'Welk soort spel vindt {name} leuker?',
     options: [
-      { id: 'video', label: 'Video games', emoji: '🕹️', info: 'Games on a console, computer or tablet.', effects: { tech: 3 } },
-      { id: 'board', label: 'Board games & puzzles', emoji: '🧩', info: 'Games at the table, puzzles, cards.', effects: { cozy: 2, reading: 1 } },
+      { id: 'video', label: 'Videogames', emoji: '🕹️', info: 'Spelletjes op een console, computer of tablet.', effects: { tech: 3 } },
+      { id: 'board', label: 'Bordspellen & puzzels', emoji: '🧩', info: 'Spellen aan tafel, puzzels, kaartspellen.', effects: { cozy: 2, reading: 1 } },
     ],
   },
   {
     id: 'q-party',
-    prompt: 'At a party, {name} is most likely…',
+    prompt: 'Op een feestje is {name} waarschijnlijk…',
     options: [
-      { id: 'dancing', label: 'Dancing', emoji: '💃', info: 'On the dance floor all night long.', effects: { music: 2, active: 1 } },
-      { id: 'movie', label: 'Watching a movie', emoji: '🍿', info: 'On the couch with popcorn.', effects: { cozy: 2, tech: 1 } },
+      { id: 'dancing', label: 'Aan het dansen', emoji: '💃', info: 'De hele avond op de dansvloer.', effects: { music: 2, active: 1 } },
+      { id: 'movie', label: 'Een film aan het kijken', emoji: '🍿', info: 'Met popcorn in de zetel.', effects: { cozy: 2, tech: 1 } },
     ],
   },
   {
     id: 'q-curious',
-    prompt: 'What makes {name} happiest?',
+    prompt: 'Waar wordt {name} het gelukkigst van?',
     options: [
-      { id: 'facts', label: 'Learning new facts', emoji: '🦕', info: 'Knowing everything about animals, space, history…', effects: { reading: 3 } },
-      { id: 'building', label: 'Building things', emoji: '🧱', info: 'Constructing with blocks, kits or tools.', effects: { creative: 2, tech: 1 } },
+      { id: 'facts', label: 'Nieuwe weetjes leren', emoji: '🦕', info: 'Alles weten over dieren, de ruimte, geschiedenis…', effects: { reading: 3 } },
+      { id: 'building', label: 'Dingen bouwen', emoji: '🧱', info: 'Bouwen met blokken, bouwpakketten of gereedschap.', effects: { creative: 2, tech: 1 } },
     ],
   },
   {
     id: 'q-hobby',
-    prompt: 'Which hobby fits {name} better?',
+    prompt: 'Welke hobby past beter bij {name}?',
     options: [
-      { id: 'team-sport', label: 'A team sport', emoji: '⚽', info: 'Football, hockey, basketball…', effects: { active: 3 } },
-      { id: 'instrument', label: 'Playing an instrument', emoji: '🎸', info: 'Guitar, piano, drums…', effects: { music: 3 } },
+      { id: 'team-sport', label: 'Een teamsport', emoji: '⚽', info: 'Voetbal, hockey, basketbal…', effects: { active: 3 } },
+      { id: 'instrument', label: 'Een instrument bespelen', emoji: '🎸', info: 'Gitaar, piano, drums…', effects: { music: 3 } },
     ],
   },
   {
     id: 'q-gift-style',
-    prompt: 'What kind of gift would {name} prefer?',
+    prompt: 'Welk soort cadeau zou {name} liever krijgen?',
     options: [
-      { id: 'useful', label: 'Something useful', emoji: '🧰', info: 'A gift they will use often.', effects: { reading: 1, tech: 1 } },
-      { id: 'fun', label: 'Something fun', emoji: '🎉', info: 'A gift that is mainly about having fun.', effects: { creative: 1, music: 1, active: 1 } },
+      { id: 'useful', label: 'Iets nuttigs', emoji: '🧰', info: 'Een cadeau dat vaak gebruikt zal worden.', effects: { reading: 1, tech: 1 } },
+      { id: 'fun', label: 'Iets leuks', emoji: '🎉', info: 'Een cadeau dat vooral om plezier draait.', effects: { creative: 1, music: 1, active: 1 } },
     ],
   },
 ];

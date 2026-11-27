@@ -26,6 +26,7 @@ export function LivePanel({ top, profile, lastOptionLabel, updateKey }: Props) {
         <div className="live-panel__top">
           <h2 className="live-panel__title">
             <span className="live-dot" aria-hidden /> {copy.live.title}
+            <span className="live-panel__subtitle">· {copy.live.subtitle}</span>
           </h2>
           {top.length === 0 ? (
             <ol className="gift-rows">

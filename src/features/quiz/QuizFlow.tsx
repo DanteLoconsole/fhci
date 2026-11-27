@@ -117,6 +117,7 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
             quiz.previous();
           }}
         />
+        <span className="bottom-bar__hint">{copy.quiz.tapHint}</span>
       </BottomBar>
     </Screen>
   );
