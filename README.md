@@ -7,5 +7,3 @@
 - `draft.R` is ann evolving draft of the R code used to generate our statistical results for the paper
 -  `pdfs/` contain the lecture material the code (e.g. the choice of using Wilcoxon test) was based on
 - `questionnaire/` are the pdfs the questions from the questionnaire were sourced/adapted from
-
-

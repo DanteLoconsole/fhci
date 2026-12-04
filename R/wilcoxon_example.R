@@ -22,8 +22,6 @@ wilcox.test(y - x, alternative = "less",
             exact = FALSE, correct = FALSE) # H&W large sample
                                             # approximation
 
-# ↑ we should not need to use this~
-
 ###########################################################
 ##                      Two-sample test.                  #
 ###########################################################
