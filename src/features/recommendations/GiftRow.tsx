@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlipCard } from '../../components/FlipCard';
 import { InfoButton } from '../../components/InfoButton';
 import { copy } from '../../content/copy';
 import type { RankedGift } from '../../types';
 import { CategoryBar } from './CategoryBar';
+import { GiftDetails } from './GiftDetails';
 import { GiftImage } from './GiftImage';
 import { MatchBadge } from './MatchBadge';
 import { RankChange } from './RankChange';
@@ -16,6 +17,8 @@ import { ReasonList } from './ReasonList';
 export function GiftRow({ item }: { item: RankedGift }) {
   const [open, setOpen] = useState(false);
   const { gift } = item;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const showGift = () => dialogRef.current?.showModal();
   const changed = item.movement !== 'same';
 
   return (
@@ -24,15 +27,25 @@ export function GiftRow({ item }: { item: RankedGift }) {
         <span className="rank-circle">{item.rank}</span>
         <RankChange movement={item.movement} />
       </div>
-      <GiftImage gift={gift} className="gift-row__image" />
+      <button
+        type="button"
+        className="gift-details-trigger gift-row__image"
+        aria-label={copy.gift.openDetails(gift.name)}
+        aria-haspopup="dialog"
+        onClick={showGift}
+      >
+        <GiftImage gift={gift} />
+      </button>
       <FlipCard
         flipped={open}
         className="gift-row__main"
         front={
           <>
-            <CategoryBar weights={gift.categories} />
+            <CategoryBar weights={gift.productLabelWeights ?? gift.categories} />
             <div className="gift-row__title">
-              <span className="gift-row__name">{gift.name}</span>
+              <button type="button" className="gift-details-trigger gift-row__name" aria-haspopup="dialog" onClick={showGift}>
+                {gift.name}
+              </button>
               <InfoButton label={copy.live.giftInfo(gift.name)} onClick={() => setOpen(true)} />
             </div>
             <MatchBadge percent={item.matchPercent} delta={item.matchDelta} />
@@ -45,6 +58,7 @@ export function GiftRow({ item }: { item: RankedGift }) {
           </div>
         }
       />
+      <GiftDetails gift={gift} dialogRef={dialogRef} />
     </li>
   );
 }

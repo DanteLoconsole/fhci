@@ -36,20 +36,29 @@ export function parseGifts(raw: unknown): GiftValidationResult {
       if (g[key] !== undefined && (typeof g[key] !== 'number' || (g[key] as number) < 0)) problems.push(`"${key}" must be a number ≥ 0`);
     }
 
+    const productLabelWeights = readProductLabelWeights(g.productLabelWeights);
+    if (g.productLabelWeights !== undefined && !productLabelWeights) {
+      problems.push('"productLabelWeights" must have between 1 and 5 named labels with positive weights');
+    }
+
+    // Older catalogs can still supply the six original interest weights.
     const categories: CategoryWeights = {};
     let total = 0;
-    if (typeof g.categories !== 'object' || g.categories === null) {
-      problems.push('missing "categories"');
-    } else {
-      for (const [key, value] of Object.entries(g.categories as Record<string, unknown>)) {
-        if (!isCategoryId(key)) problems.push(`unknown category "${key}"`);
-        else if (typeof value !== 'number' || value < 0) problems.push(`category "${key}" must be a number ≥ 0`);
-        else {
-          categories[key] = value;
-          total += value;
+    if (g.categories !== undefined || g.productLabelWeights === undefined) {
+      if (typeof g.categories !== 'object' || g.categories === null || Array.isArray(g.categories)) {
+        problems.push('missing "categories"');
+      } else {
+        for (const [key, value] of Object.entries(g.categories)) {
+          if (!isCategoryId(key)) problems.push(`unknown category "${key}"`);
+          else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+            problems.push(`category "${key}" must be a finite number ≥ 0`);
+          } else {
+            categories[key] = value;
+            total += value;
+          }
         }
+        if (!Number.isFinite(total) || total <= 0) problems.push('needs a positive finite sum of category weights');
       }
-      if (total === 0) problems.push('needs at least one category weight > 0');
     }
 
     if (problems.length) {
@@ -61,6 +70,15 @@ export function parseGifts(raw: unknown): GiftValidationResult {
       categories[key] = (categories[key] ?? 0) / total;
     }
 
+    const giftCategories = productLabelWeights
+      ? Object.keys(productLabelWeights)
+      : Array.isArray(g.giftCategories)
+        ? g.giftCategories.filter((category): category is string => typeof category === 'string' && category.length > 0)
+        : undefined;
+    const primaryGiftCategory = typeof g.primaryGiftCategory === 'string' && giftCategories?.includes(g.primaryGiftCategory)
+      ? g.primaryGiftCategory
+      : giftCategories?.[0];
+
     seenIds.add(g.id as string);
     gifts.push({
       id: g.id as string,
@@ -70,10 +88,24 @@ export function parseGifts(raw: unknown): GiftValidationResult {
       emoji: typeof g.emoji === 'string' ? g.emoji : undefined,
       imageUrl: typeof g.imageUrl === 'string' ? g.imageUrl : undefined,
       categories,
+      productLabelWeights,
+      primaryGiftCategory,
+      giftCategories,
       ageMin: typeof g.ageMin === 'number' ? g.ageMin : undefined,
       ageMax: typeof g.ageMax === 'number' ? g.ageMax : undefined,
     });
   });
 
   return { gifts, errors };
+}
+
+
+function readProductLabelWeights(raw: unknown) {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return;
+  const entries = Object.entries(raw);
+  if (entries.length < 1 || entries.length > 5) return;
+  if (!entries.every(([label, weight]) => label.trim() && typeof weight === 'number' && Number.isFinite(weight) && weight > 0)) return;
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  if (!Number.isFinite(total)) return;
+  return Object.fromEntries(entries.sort(([, a], [, b]) => b - a).map(([label, weight]) => [label, weight / total]));
 }

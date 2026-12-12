@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { config } from '../../config';
 import { droppedOut, profileShares, rankGifts, withMovement } from '../../engine';
-import type { AboutRecipient, Answers, Gift, Question } from '../../types';
+import { allPicks, productLabelProfile, usesProductLabels } from '../../engine/profile';
+import type { AboutRecipient, Answers, Gift, ProductLabelWeights, Question } from '../../types';
 
 interface Params {
   gifts: Gift[];
@@ -26,13 +27,27 @@ export function useRecommendations({ gifts, questions, answers, lastAnsweredId, 
     if (lastAnsweredId) delete answersBefore[lastAnsweredId];
     const previous = lastAnsweredId ? rankGifts(gifts, questions, answersBefore, about) : current;
 
+    const profile = usesProductLabels(gifts)
+      ? chartShares(productLabelProfile(allPicks(questions, answers, about)))
+      : profileShares(questions, answers, about);
     return {
       top: withMovement(current, previous, config.topN),
       dropped: droppedOut(current, previous, config.topN),
-      profile: profileShares(questions, answers, about),
-      hasAnswers: current.length > 0,
+      profile,
+      hasPreferences: Object.values(profile).some((weight) => weight > 0),
       /** Changes every time the answers change: used to replay "updated" animations. */
       updateKey: JSON.stringify(answers),
     };
   }, [gifts, questions, answers, lastAnsweredId, about]);
+}
+
+/** The chart shows the strongest labels and combines the smaller slices for readability. */
+function chartShares(weights: ProductLabelWeights): ProductLabelWeights {
+  const ordered = Object.entries(weights).sort(([, a], [, b]) => b - a);
+  const total = ordered.reduce((sum, [, weight]) => sum + weight, 0);
+  if (!total) return {};
+  const visible = ordered.slice(0, 5);
+  const rest = ordered.slice(5).reduce((sum, [, weight]) => sum + weight, 0);
+  if (rest > 0) visible.push(['Overige interesses', rest]);
+  return Object.fromEntries(visible.map(([label, weight]) => [label, weight / total]));
 }

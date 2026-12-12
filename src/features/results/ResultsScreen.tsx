@@ -3,14 +3,14 @@ import { BottomBar, Screen } from '../../components/Screen';
 import { config } from '../../config';
 import { copy } from '../../content/copy';
 import { studyLog } from '../../services/studyLog';
-import type { CategoryVector, RankedGift } from '../../types';
+import type { ProductLabelWeights, RankedGift } from '../../types';
 import { CategoryDonut } from './CategoryDonut';
 import { GiftResult } from './GiftResult';
 
 interface Props {
   recipientName: string;
   top: RankedGift[];
-  profile: CategoryVector;
+  profile: ProductLabelWeights;
   canGoBack: boolean;
   onBack: () => void;
   onRestart: () => void;
@@ -32,7 +32,8 @@ export function ResultsScreen({ recipientName, top, profile, canGoBack, onBack, 
         />
       </section>
 
-      <h2 className="results__title">{copy.results.title(recipientName)}</h2>
+      <h2 className="results__title">{copy.results.title(recipientName, top.length)}</h2>
+      {top.length === 0 && <p className="status">{copy.gift.noMatches}</p>}
       <div className="results__list">
         {top.map((item) => (
           <GiftResult key={item.gift.id} item={item} />

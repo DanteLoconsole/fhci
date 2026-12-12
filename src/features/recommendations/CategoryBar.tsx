@@ -1,10 +1,10 @@
-import { categories } from '../../data/categories';
+import { categoryDisplay } from '../../data/categories';
 import { copy } from '../../content/copy';
-import type { CategoryWeights } from '../../types';
+import type { ProductLabelWeights } from '../../types';
 
 /** Stacked colour bar: what the gift is made of, per category (colours match the donut legend). */
-export function CategoryBar({ weights }: { weights: CategoryWeights }) {
-  const parts = categories.filter((c) => (weights[c.id] ?? 0) > 0);
+export function CategoryBar({ weights }: { weights: ProductLabelWeights }) {
+  const parts = positiveCategories(weights);
   const description = parts.map((c) => `${c.label} ${Math.round((weights[c.id] ?? 0) * 100)}%`).join(', ');
 
   return (
@@ -22,13 +22,10 @@ export function CategoryBar({ weights }: { weights: CategoryWeights }) {
 }
 
 /** Legend with percentages for one gift (back of the flip card on the results screen). */
-export function CategoryBreakdown({ weights }: { weights: CategoryWeights }) {
+export function CategoryBreakdown({ weights }: { weights: ProductLabelWeights }) {
   return (
     <ul className="legend">
-      {categories
-        .filter((c) => (weights[c.id] ?? 0) > 0)
-        .sort((a, b) => (weights[b.id] ?? 0) - (weights[a.id] ?? 0))
-        .map((c) => (
+      {positiveCategories(weights).map((c) => (
           <li key={c.id}>
             <span className="legend__swatch" style={{ background: c.color }} />
             <span className="legend__label">{c.label}</span>
@@ -37,4 +34,11 @@ export function CategoryBreakdown({ weights }: { weights: CategoryWeights }) {
         ))}
     </ul>
   );
+}
+
+function positiveCategories(weights: ProductLabelWeights) {
+  return Object.keys(weights)
+    .filter((label) => weights[label] > 0)
+    .sort((a, b) => weights[b] - weights[a])
+    .map(categoryDisplay);
 }

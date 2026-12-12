@@ -38,7 +38,7 @@ export const copy = {
     hobbiesLabel: (name: string) => `Wat doet ${name} graag?`,
     hobbiesHint: 'Kies er zoveel je wilt (mag ook geen).',
     budgetLabel: 'Hoeveel wil je ongeveer uitgeven?',
-    budgetValue: (max: number | null) => (max === null ? 'Maakt niet uit' : `Tot € ${max}`),
+    budgetValue: (max: number | null) => (max === null ? 'Maakt niet uit' : `€ ${max}`),
     next: 'Verder naar de vragen',
     missing: 'Kies nog een leeftijd.',
   },
@@ -62,6 +62,9 @@ export const copy = {
   },
 
   gift: {
+    openDetails: (name: string) => `Bekijk ${name}`,
+    closeDetails: 'Sluiten',
+    noMatches: 'Er zijn geen passende cadeaus binnen deze voorkeuren en dit budget.',
     match: (percent: number) => `${percent}% match`,
     matchHint: 'Hoe goed dit cadeau bij de persoon past',
     compositionLabel: 'Waar dit cadeau over gaat',
@@ -78,7 +81,7 @@ export const copy = {
   },
 
   results: {
-    title: (name: string) => `Top 3 cadeaus voor ${name}`,
+    title: (name: string, count: number) => count === 3 ? `Top 3 cadeaus voor ${name}` : `Cadeaus voor ${name}`,
     profileTitle: (name: string) => `Waar ${name} van houdt`,
     profileHint: 'Op basis van je antwoorden: hoe groter het stuk, hoe sterker de interesse.',
     profileInfo: 'Wat betekent deze grafiek?',

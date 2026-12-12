@@ -1,4 +1,5 @@
 import type { AgeGroup, Hobby } from '../types';
+import { productPreferences as labels } from './productPreferences';
 
 /**
  * General questions about the recipient, asked once before the this/that questions.
@@ -15,26 +16,25 @@ export const ageGroups: AgeGroup[] = [
   { id: '65+', label: '65+', min: 65, max: 120 },
 ];
 
-/**
- * Budget slider (max price in euro); "no limit" is a separate button.
- * `min` is 25 because below that some age groups have fewer than 3 gifts left.
- */
-export const budgetSlider = { min: 25, max: 200, step: 5, initial: 50 } as const;
+/** Budget slider (in euros) and the allowed percentages around the chosen amount. */
+export const budgetSlider = {
+  min: 25, max: 200, step: 5, initial: 50, belowPercent: 30, abovePercent: 5,
+} as const;
 
 /** Each hobby nudges the profile towards categories (weights are relative). */
 export const hobbies: Hobby[] = [
-  { id: 'sport', label: 'Sport', emoji: '⚽', effects: { active: 2 } },
-  { id: 'outdoors', label: 'Buiten zijn', emoji: '🌳', effects: { active: 2 } },
-  { id: 'drawing', label: 'Tekenen & knutselen', emoji: '🎨', effects: { creative: 2 } },
-  { id: 'building', label: 'Bouwen', emoji: '🧱', effects: { creative: 1, tech: 1 } },
-  { id: 'gaming', label: 'Gamen', emoji: '🎮', effects: { tech: 2 } },
-  { id: 'reading', label: 'Lezen', emoji: '📚', effects: { reading: 2 } },
-  { id: 'animals', label: 'Dieren & natuur', emoji: '🦁', effects: { reading: 1, active: 1 } },
-  { id: 'music', label: 'Muziek', emoji: '🎵', effects: { music: 2 } },
-  { id: 'dancing', label: 'Dansen', emoji: '💃', effects: { music: 1, active: 1 } },
-  { id: 'movies', label: 'Films & series', emoji: '🍿', effects: { cozy: 1, tech: 1 } },
-  { id: 'puzzles', label: 'Spelletjes & puzzels', emoji: '🧩', effects: { cozy: 1, reading: 1 } },
-  { id: 'baking', label: 'Koken & bakken', emoji: '🧁', effects: { creative: 1, cozy: 1 } },
+  { id: 'sport', label: 'Sport', emoji: '⚽', productLabels: labels.sport, effects: { active: 2 } },
+  { id: 'outdoors', label: 'Buiten zijn', emoji: '🌳', productLabels: labels.outdoors, effects: { active: 2 } },
+  { id: 'drawing', label: 'Tekenen & knutselen', emoji: '🎨', productLabels: labels.drawing, effects: { creative: 2 } },
+  { id: 'building', label: 'Bouwen', emoji: '🧱', productLabels: labels.building, effects: { creative: 1, tech: 1 } },
+  { id: 'gaming', label: 'Gamen', emoji: '🎮', productLabels: labels.gaming, effects: { tech: 2 } },
+  { id: 'reading', label: 'Lezen', emoji: '📚', productLabels: labels.reading, effects: { reading: 2 } },
+  { id: 'animals', label: 'Dieren & natuur', emoji: '🦁', productLabels: labels.nature, effects: { reading: 1, active: 1 } },
+  { id: 'music', label: 'Muziek', emoji: '🎵', productLabels: { ...labels.listening, ...labels.instrument }, effects: { music: 2 } },
+  { id: 'dancing', label: 'Dansen', emoji: '💃', productLabels: labels.listening, effects: { music: 1, active: 1 } },
+  { id: 'movies', label: 'Films & series', emoji: '🍿', productLabels: labels.movie, effects: { cozy: 1, tech: 1 } },
+  { id: 'puzzles', label: 'Spelletjes & puzzels', emoji: '🧩', productLabels: labels.boardGames, effects: { cozy: 1, reading: 1 } },
+  { id: 'baking', label: 'Koken & bakken', emoji: '🧁', productLabels: labels.cooking, effects: { creative: 1, cozy: 1 } },
 ];
 
 export const ageGroupById = Object.fromEntries(ageGroups.map((a) => [a.id, a])) as Record<string, AgeGroup>;

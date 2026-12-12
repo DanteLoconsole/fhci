@@ -18,6 +18,9 @@ export type CategoryWeights = Partial<Record<CategoryId, number>>;
 /** Same, but with every category filled in (used after computation). */
 export type CategoryVector = Record<CategoryId, number>;
 
+/** Detailed catalog labels with relative weights. */
+export type ProductLabelWeights = Record<string, number>;
+
 export interface QuestionOption {
   id: string;
   /** Short label on the card, also used in explanations ("Because you chose …"). */
@@ -29,6 +32,7 @@ export interface QuestionOption {
   info: string;
   /** How picking this option pushes the recipient profile towards categories. */
   effects: CategoryWeights;
+  productLabels?: ProductLabelWeights;
 }
 
 /** A "this or that" question: always exactly two options. */
@@ -52,6 +56,10 @@ export interface Gift {
   imageUrl?: string;
   /** What the gift is made of, per category. Normalised to sum to 1 when loaded. */
   categories: CategoryWeights;
+  /** Detailed catalog labels, separate from the six quiz interests. */
+  productLabelWeights?: ProductLabelWeights;
+  primaryGiftCategory?: string;
+  giftCategories?: string[];
   /** Suitable ages (inclusive). Missing = no limit on that side. */
   ageMin?: number;
   ageMax?: number;
@@ -91,13 +99,19 @@ export interface RankedGift extends ScoredGift {
 /** General info about the recipient, asked once before the this/that questions. */
 export interface AboutRecipient {
   ageGroupId: string;
-  /** Max price in euro, from the budget slider; null = no limit. */
+  /** Chosen budget in euros, before applying the price margins. Null means no limit. */
   budgetMax: number | null;
   hobbyIds: string[];
 }
 
 export interface AgeGroup { id: string; label: string; min: number; max: number }
-export interface Hobby { id: string; label: string; emoji: string; effects: CategoryWeights }
+export interface Hobby {
+  id: string;
+  label: string;
+  emoji: string;
+  effects: CategoryWeights;
+  productLabels?: ProductLabelWeights;
+}
 
 /** The two study conditions. */
 export type QuizMode = 'live' | 'static';

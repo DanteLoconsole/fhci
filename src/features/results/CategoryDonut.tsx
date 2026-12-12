@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { InfoButton } from '../../components/InfoButton';
 import { copy } from '../../content/copy';
-import { categories } from '../../data/categories';
-import type { CategoryVector } from '../../types';
+import { categoryDisplay } from '../../data/categories';
+import type { ProductLabelWeights } from '../../types';
 import { useAnimatedShares } from './useAnimatedShares';
 
 interface Props {
-  shares: CategoryVector;
+  shares: ProductLabelWeights;
   /** compact = live band (legend under donut); wide = results (legend in 2 columns next to it, with (i)). */
   variant: 'compact' | 'wide';
   centerLabel: string;
@@ -19,14 +19,15 @@ export function CategoryDonut({ shares, variant, centerLabel, title, hint }: Pro
   const [showHint, setShowHint] = useState(false);
   const animated = useAnimatedShares(shares);
   const radius = 60;
-  const parts = categories.filter((c) => shares[c.id] > 0);
-  const legendItems = variant === 'compact' ? parts : categories;
+  const labels = Object.keys(shares);
+  const legendItems = labels.filter((id) => shares[id] > 0 || variant === 'wide').map(categoryDisplay);
 
   // Each colour is its own arc path, redrawn every frame from one animated
   // vector. (Dashed circles left a notch at 12 o'clock where the circle closes,
   // and per-segment CSS transitions made new colours slide over the others.)
   let start = 0;
-  const segments = categories.map((c) => {
+  const allLabels = [...new Set([...labels, ...Object.keys(animated)])].sort();
+  const segments = allLabels.map(categoryDisplay).map((c) => {
     const fraction = Math.max(0, animated[c.id] ?? 0);
     const seg = { c, d: arcPath(start, start + fraction, radius) };
     start += fraction;
@@ -41,7 +42,7 @@ export function CategoryDonut({ shares, variant, centerLabel, title, hint }: Pro
         {segments.map(({ c, d }) =>
           d ? (
             <path key={c.id} className="donut__segment" d={d} fill="none" stroke={c.color} strokeWidth="22">
-              <title>{`${c.label}: ${Math.round(shares[c.id] * 100)}%`}</title>
+              <title>{`${c.label}: ${Math.round((shares[c.id] ?? 0) * 100)}%`}</title>
             </path>
           ) : null,
         )}
@@ -53,7 +54,7 @@ export function CategoryDonut({ shares, variant, centerLabel, title, hint }: Pro
           <li key={c.id}>
             <span className="legend__swatch" style={{ background: c.color }} />
             <span className="legend__label">{c.label}</span>
-            {variant === 'wide' && <span className="legend__value">{Math.round(shares[c.id] * 100)}%</span>}
+            {variant === 'wide' && <span className="legend__value">{Math.round((shares[c.id] ?? 0) * 100)}%</span>}
           </li>
         ))}
       </ul>

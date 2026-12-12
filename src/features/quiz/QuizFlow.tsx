@@ -114,6 +114,7 @@ function QuizFlowInner({ mode, gifts }: { mode: QuizMode; gifts: Gift[] }) {
           top={recs.top}
           profile={recs.profile}
           updateKey={recs.updateKey}
+          hasPreferences={recs.hasPreferences}
         />
       )}
 

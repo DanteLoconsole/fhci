@@ -1,19 +1,20 @@
 import { copy } from '../../content/copy';
-import type { CategoryVector, RankedGift } from '../../types';
+import type { ProductLabelWeights, RankedGift } from '../../types';
 import { CategoryDonut } from '../results/CategoryDonut';
 import { GiftRow } from './GiftRow';
 
 interface Props {
   top: RankedGift[];
-  profile: CategoryVector;
+  profile: ProductLabelWeights;
   updateKey: string;
+  hasPreferences: boolean;
 }
 
 /**
  * The band between the progress bar and the this/that cards (only in /live):
  * donut + legend on the left, top 3 on the right.
  */
-export function LivePanel({ top, profile, updateKey }: Props) {
+export function LivePanel({ top, profile, updateKey, hasPreferences }: Props) {
   return (
     <section className="live-panel" aria-label={copy.live.title}>
       <div className="live-panel__band">
@@ -27,16 +28,20 @@ export function LivePanel({ top, profile, updateKey }: Props) {
             <span className="live-panel__subtitle">· {copy.live.subtitle}</span>
           </h2>
           {top.length === 0 ? (
-            <ol className="gift-rows">
-              {[1, 2, 3].map((n) => (
-                <li key={n} className="gift-row is-placeholder">
-                  <div className="gift-row__rank"><span className="rank-circle">{n}</span></div>
-                  <div className="gift-image gift-row__image" />
-                  <div className="gift-row__main"><div className="category-bar" /></div>
-                </li>
-              ))}
-              <p className="live-panel__empty">{copy.live.empty}</p>
-            </ol>
+            <>
+              {!hasPreferences && (
+                <ol className="gift-rows" aria-hidden="true">
+                  {[1, 2, 3].map((n) => (
+                    <li key={n} className="gift-row is-placeholder">
+                      <div className="gift-row__rank"><span className="rank-circle">{n}</span></div>
+                      <div className="gift-image gift-row__image" />
+                      <div className="gift-row__main"><div className="category-bar" /></div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="live-panel__empty">{hasPreferences ? copy.gift.noMatches : copy.live.empty}</p>
+            </>
           ) : (
             // key = updateKey: remount so the "just changed" animations replay after each answer
             <ol key={updateKey} className="gift-rows">

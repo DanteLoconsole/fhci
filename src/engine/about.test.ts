@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { config } from '../config';
-import { ageGroups, budgetSlider } from '../data/about';
 import rawGifts from '../data/gifts.json';
+import rawShopifyGifts from '../data/shopify-gifts-all.json';
 import { questions } from '../data/questions';
 import { parseGifts } from '../services/gifts/validateGift';
 import type { AboutRecipient, Answers, Gift } from '../types';
 import { giftFits, hobbyPicks } from './about';
 import { rankGifts } from './scoring';
+import { allPicks, productLabelProfile } from './profile';
 import { sum, toVector } from './vector';
 
 const gift = (over: Partial<Gift>): Gift => ({ id: 'g', name: 'G', price: 20, description: '', categories: { active: 1 }, ...over });
@@ -20,10 +21,26 @@ describe('giftFits', () => {
     expect(giftFits(gift({}), about({ ageGroupId: '65+' }))).toBe(true);
   });
 
-  it('leaves out gifts above the budget', () => {
-    expect(giftFits(gift({ price: 30 }), about({ budgetMax: 25 }))).toBe(false);
-    expect(giftFits(gift({ price: 25 }), about({ budgetMax: 25 }))).toBe(true);
-    expect(giftFits(gift({ price: 999 }), about({ budgetMax: null }))).toBe(true);
+  it('includes both budget boundaries and excludes prices outside the default range', () => {
+    const budget = about({ budgetMax: 50 });
+    expect(giftFits(gift({ price: 34.99 }), budget)).toBe(false);
+    expect(giftFits(gift({ price: 35 }), budget)).toBe(true);
+    expect(giftFits(gift({ price: 52.50 }), budget)).toBe(true);
+    expect(giftFits(gift({ price: 52.51 }), budget)).toBe(false);
+  });
+
+  it('rounds both boundaries inward to a cent', () => {
+    const budget = about({ budgetMax: 19.99 });
+    expect(giftFits(gift({ price: 13.99 }), budget)).toBe(false);
+    expect(giftFits(gift({ price: 14 }), budget)).toBe(true);
+    expect(giftFits(gift({ price: 20.98 }), budget)).toBe(true);
+    expect(giftFits(gift({ price: 20.99 }), budget)).toBe(false);
+  });
+
+  it('disables both price boundaries when no budget is selected', () => {
+    const budget = about({ budgetMax: null });
+    expect(giftFits(gift({ price: 1 }), budget)).toBe(true);
+    expect(giftFits(gift({ price: 999 }), budget)).toBe(true);
   });
 });
 
@@ -39,26 +56,59 @@ describe('hobbyPicks', () => {
 describe('rankGifts with info about the recipient', () => {
   const { gifts } = parseGifts(rawGifts);
 
-  it('gives a top 3 from the hobbies alone, before any answer', () => {
+  it('uses hobbies before any answer and only offers gifts with a product-label match', () => {
     const ranked = rankGifts(gifts, questions, {}, about({ hobbyIds: ['reading'] }));
-    expect(ranked.length).toBeGreaterThanOrEqual(3);
+    expect(ranked.map(({ gift }) => gift.primaryGiftCategory)).toEqual(['Kinderboeken', 'Kinderboeken']);
     expect(ranked[0].reasons[0].optionLabel).toBe('Lezen');
   });
 
-  it('lets the 10 questions outweigh the hobbies', () => {
-    const allOutdoors: Answers = { 'q-free-time': 'outside', 'q-hobby': 'team-sport', 'q-holiday': 'adventure', 'q-party': 'dancing' };
-    const ranked = rankGifts(gifts, questions, allOutdoors, about({ hobbyIds: ['reading'] }));
-    expect(ranked[0].gift.categories.active).toBeGreaterThan(0.5);
+  it('ranks a repeated outdoor preference above an earlier reading hobby', () => {
+    const allOutdoors: Answers = { 'q-free-time': 'outside', 'q-hobby': 'team-sport', 'q-holiday': 'adventure' };
+    const ranked = rankGifts(gifts, questions, allOutdoors, about({ hobbyIds: ['reading', 'outdoors'] }));
+    expect(ranked[0].gift.primaryGiftCategory).toBe('Kamperen & wandelen');
+  });
+});
+
+
+describe('age-aware product preferences', () => {
+  const adult = about({ ageGroupId: '25-39', hobbyIds: ['reading', 'music'] });
+  const youngChild = about({ ageGroupId: '0-5', hobbyIds: ['reading', 'music'] });
+  const { gifts } = parseGifts(rawShopifyGifts);
+
+  it('uses the same age-aware preferences for both hobby and quiz choices', () => {
+    const answers = { 'q-evening': 'book', 'q-hobby': 'instrument' };
+    const adultProfile = productLabelProfile(allPicks(questions, answers, adult));
+    const childProfile = productLabelProfile(allPicks(questions, answers, youngChild));
+    expect(adultProfile.Boeken).toBeGreaterThan(0);
+    expect(adultProfile.Muziekinstrumenten).toBeGreaterThan(0);
+    expect(adultProfile).not.toHaveProperty('Kinderboeken');
+    expect(adultProfile).not.toHaveProperty('Muzikaal speelgoed');
+    expect(childProfile.Kinderboeken).toBeGreaterThan(0);
+    expect(childProfile['Muzikaal speelgoed']).toBeGreaterThan(0);
   });
 
-  it('leaves at least 3 gifts for every age group and every slider position', () => {
-    const positions: (number | null)[] = [null];
-    for (let v = budgetSlider.min; v <= budgetSlider.max; v += budgetSlider.step) positions.push(v);
-    for (const a of ageGroups) {
-      for (const max of positions) {
-        const fitting = gifts.filter((g) => giftFits(g, about({ ageGroupId: a.id, budgetMax: max })));
-        expect(fitting.length, `${a.label} / ${max ?? 'geen limiet'}`).toBeGreaterThanOrEqual(config.topN);
-      }
+  it('rejects the board book and confirmed children’s toys for an adult without a budget limit', () => {
+    for (const id of ['shopify_02639', 'shopify_00217', 'shopify_00635', 'shopify_00304', 'shopify_01668']) {
+      const match = gifts.find((gift) => gift.id === id);
+      expect(match).toBeDefined();
+      expect(giftFits(match!, adult)).toBe(false);
+      expect(giftFits(match!, youngChild)).toBe(true);
+    }
+    const books = rankGifts(gifts, questions, { 'q-evening': 'book' }, { ...adult, hobbyIds: ['reading'] });
+    expect(books.some(({ gift }) => gift.id === 'shopify_02639')).toBe(false);
+  });
+
+  it('keeps educational products without an explicitly young audience available to adults', () => {
+    const robot = gifts.find((gift) => gift.id === 'shopify_01500');
+    expect(robot?.primaryGiftCategory).toBe('Educatief speelgoed');
+    expect(giftFits(robot!, adult)).toBe(true);
+  });
+
+  it('keeps products available to adults when the supplier also describes use by kids', () => {
+    for (const id of ['shopify_01269', 'shopify_01754']) {
+      const match = gifts.find((gift) => gift.id === id);
+      expect(match).toBeDefined();
+      expect(giftFits(match!, adult)).toBe(true);
     }
   });
 });

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:shopify": "vite --mode shopify",
+    "dev:shopify:all": "vite --mode shopify-all",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",

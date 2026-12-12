@@ -1,10 +1,23 @@
 import { config } from '../config';
-import { ageGroupById, hobbyById } from '../data/about';
+import { ageGroupById, budgetSlider, hobbyById } from '../data/about';
 import type { AboutRecipient, Gift, Question, QuestionOption } from '../types';
 import { sum, toVector } from './vector';
 
 /** Pseudo question id used for hobby picks in reasons ("Omdat je “Lezen” koos"). */
 export const HOBBY_QUESTION_ID = 'about-hobbies';
+
+/** Age-specific labels that act as starting preferences for younger recipients. */
+const preferenceAudienceMax: Readonly<Record<string, number | undefined>> = {
+  Kinderboeken: 17,
+  'Baby & peuter': 5,
+  'Muzikaal speelgoed': 17,
+};
+
+export function productPreferenceFitsAge(label: string, ageGroupId: string): boolean {
+  const age = ageGroupById[ageGroupId];
+  const max = preferenceAudienceMax[label];
+  return !age || max === undefined || age.min <= max;
+}
 
 /** Does the gift fit the recipient's age group and the budget? */
 export function giftFits(gift: Gift, about: AboutRecipient | null | undefined): boolean {
@@ -14,8 +27,11 @@ export function giftFits(gift: Gift, about: AboutRecipient | null | undefined): 
     if (gift.ageMin !== undefined && gift.ageMin > age.max) return false;
     if (gift.ageMax !== undefined && gift.ageMax < age.min) return false;
   }
-  if (about.budgetMax !== null && gift.price > about.budgetMax) return false;
-  return true;
+  if (about.budgetMax === null) return true;
+  const budgetInCents = Math.round(about.budgetMax * 100);
+  const minimum = Math.ceil(budgetInCents * (100 - budgetSlider.belowPercent) / 100) / 100;
+  const maximum = Math.floor(budgetInCents * (100 + budgetSlider.abovePercent) / 100) / 100;
+  return gift.price >= minimum && gift.price <= maximum;
 }
 
 /**
@@ -31,7 +47,10 @@ export function hobbyPicks(about: AboutRecipient | null | undefined): { question
 
   return chosen.map((h) => {
     const effects = Object.fromEntries(Object.entries(h.effects).map(([k, v]) => [k, (v ?? 0) * scale]));
-    const option: QuestionOption = { id: h.id, label: h.label, emoji: h.emoji, info: '', effects };
+    const productLabels = h.productLabels && Object.fromEntries(
+      Object.entries(h.productLabels).map(([label, weight]) => [label, weight * config.hobbyWeight / chosen.length]),
+    );
+    const option: QuestionOption = { id: h.id, label: h.label, emoji: h.emoji, info: '', effects, productLabels };
     const question: Question = { id: HOBBY_QUESTION_ID, prompt: '', options: [option, option] };
     return { question, option };
   });
